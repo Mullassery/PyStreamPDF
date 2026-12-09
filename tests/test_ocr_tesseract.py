@@ -111,10 +111,14 @@ class TestTesseractProvider:
                 # We skip the actual extraction as we don't have test images
                 # but we verify the method exists
                 assert callable(provider.extract)
-            else:
-                # If dependencies aren't installed, extract should raise ImportError
+            elif not pytesseract_available:
+                # Without the Python package, extract must raise ImportError
                 with pytest.raises(ImportError):
                     provider.extract(b"invalid image data")
+            else:
+                # pytesseract is importable but the tesseract binary is absent
+                # (common on CI runners); there is nothing honest to assert.
+                pytest.skip("tesseract binary not installed")
 
         except ImportError:
             pytest.skip("TesseractProvider not available")
