@@ -16,7 +16,7 @@ ARCH="$(uname -m)"
 
 mkdir -p "$LIB_DIR"
 
-echo "📦 PDFium is required to build StreamPDF."
+echo "📦 PDFium is required to build PyStreamPDF."
 echo ""
 echo "Installation instructions:"
 echo ""

@@ -28,7 +28,7 @@ def simple_pdf(temp_pdf_dir):
     pdf_path = os.path.join(temp_pdf_dir, "simple.pdf")
     c = canvas.Canvas(pdf_path, pagesize=letter)
     c.drawString(100, 750, "Test PDF Document")
-    c.drawString(100, 700, "This is a simple test PDF for StreamPDF")
+    c.drawString(100, 700, "This is a simple test PDF for PyStreamPDF")
     c.save()
     return pdf_path
 

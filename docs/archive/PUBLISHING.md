@@ -1,4 +1,4 @@
-# StreamPDF Publishing Guide
+# PyStreamPDF Publishing Guide
 
 ## Current Status: v1.5.0 Ready for Release
 
@@ -87,9 +87,9 @@ Once uploaded, verify at: https://pypi.org/project/PyStreamPDF/
 
 ```bash
 gh release create v1.5.0 \
-  --title "StreamPDF v1.5.0: Enterprise Features" \
+  --title "PyStreamPDF v1.5.0: Enterprise Features" \
   --notes "$(cat <<'EOF'
-## StreamPDF v1.5.0 - Enterprise Features Release
+## PyStreamPDF v1.5.0 - Enterprise Features Release
 
 ### What's New
 
@@ -122,7 +122,7 @@ pip install PyStreamPDF==1.5.0
 
 ### GitHub
 
-../StreamPDF
+../PyStreamPDF
 
 ### License
 
@@ -135,9 +135,9 @@ EOF
 
 ### Manual Release (via GitHub Web UI)
 
-1. Go to: ../StreamPDF/releases/new
+1. Go to: ../PyStreamPDF/releases/new
 2. Tag: `v1.5.0`
-3. Title: "StreamPDF v1.5.0: Enterprise Features"
+3. Title: "PyStreamPDF v1.5.0: Enterprise Features"
 4. Description: See above
 5. Upload wheel and sdist files
 6. Publish
@@ -158,7 +158,7 @@ pip install PyStreamPDF
 uv pip install PyStreamPDF
 
 # Verify installation
-python -c "import pystreampdf; print(f'StreamPDF {pystreampdf.__version__} installed successfully')"
+python -c "import pystreampdf; print(f'PyStreamPDF {pystreampdf.__version__} installed successfully')"
 ```
 
 ### Test the Package
@@ -258,4 +258,4 @@ After v1.5.0 is released:
 
 ---
 
-For questions or issues, see: ../StreamPDF/issues
+For questions or issues, see: ../PyStreamPDF/issues

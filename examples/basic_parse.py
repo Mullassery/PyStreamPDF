@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Basic StreamPDF usage example"""
+"""Basic PyStreamPDF usage example"""
 
 import pystreampdf
 import sys
@@ -56,4 +56,4 @@ if structure.headings:
 else:
     print(f"  - Headings: not detected")
 
-print("\n✓ StreamPDF API demonstration complete!")
+print("\n✓ PyStreamPDF API demonstration complete!")

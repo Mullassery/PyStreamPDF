@@ -1,7 +1,7 @@
 # PyStreamPDF Phase 3: Enterprise Features Implementation
 
 ## Current Status
-- **Repository**: StreamPDF (PyStreamPDF branding)
+- **Repository**: PyStreamPDF (PyStreamPDF branding)
 - **Version**: v1.5.0
 - **Tests**: 35+ passing
 - **Production Readiness**: 90%

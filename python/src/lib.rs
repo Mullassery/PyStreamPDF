@@ -1,5 +1,5 @@
 use pyo3::prelude::*;
-use streampdf_core::{
+use pystreampdf_core::{
     document::PdfDocument,
     page::{BoundingBox, ContentRegion, PageMetadata},
     structure::{DocumentStructure, HeadingNode, TocEntry},

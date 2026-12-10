@@ -92,7 +92,7 @@
 - **PyReverseETL v1.5.0** ← JUST RELEASED
 
 **Tier 2: 90%+ Enterprise Ready** (3 repos)
-- StreamPDF v2.0.0 (PDFs - Phase 3 in progress)
+- PyStreamPDF v2.0.0 (PDFs - Phase 3 in progress)
 - PyVectorHound v1.0.0 (Retrieval debug)
 - ClusterAudienceKit v1.0.0 (Segmentation)
 

@@ -1,12 +1,14 @@
 # Changelog
 
-All notable changes to StreamPDF are documented here.
+All notable changes to PyStreamPDF are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
 ## [Unreleased]
+
+## [2.4.4] - 2026-12-10
 
 ### Security
 
@@ -175,6 +177,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/pull_request_template.md`.
 
 ---
+
+### Fixed
+
+- The Rust crate is renamed `streampdf-core` → `pystreampdf-core`, and remaining uses of the old name StreamPDF now say PyStreamPDF.
+- Removed `python/streampdf/`, an old Flask server and CLI under the old name that was never packaged, imported or documented.
 
 ## [2.4.3] - 2026-10-23
 
