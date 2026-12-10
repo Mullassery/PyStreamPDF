@@ -140,7 +140,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `v1.7.0` and `repo: https://github.com/rust-lang/rust-clippy` @
   `v1.77.0`.
 - `Cargo.toml` and `pyproject.toml` `repository`/`Issues` URLs pointed at
-  `github.com/Mullassery/StreamPDF` (missing the `Py` prefix) instead of
+  `github.com/Mullassery/PyStreamPDF` (missing the `Py` prefix) instead of
   the actual repo, `github.com/Mullassery/PyStreamPDF` — wrong metadata on
   crates.io/PyPI project pages.
 - README.md's Documentation section linked to `docs/QUICKSTART.md`,

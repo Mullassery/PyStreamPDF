@@ -1,7 +1,7 @@
 # Security Vulnerability Audit - PyStreamPDF
 
 **Audit Date:** 2026-10-27
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyStreamPDF
+**Repository:** https://github.com/Mullassery/PyStreamPDF
 **Total Findings:** 12
 
 ## Summary

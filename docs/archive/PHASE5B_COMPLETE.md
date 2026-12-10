@@ -166,7 +166,7 @@ No external API calls, pure local processing.
 ## Verification
 
 ```bash
-cd /Users/georgimullassery/PyStreamPDF
+cd PyStreamPDF
 
 # Run all validation tests
 python -m pytest tests/test_validation_*.py -v

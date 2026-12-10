@@ -51,7 +51,7 @@ chmod 600 ~/.pypirc
 ### Step 1: Verify Package is Built
 
 ```bash
-cd /Users/georgimullassery/PyStreamPDF
+cd PyStreamPDF
 
 # Check that dist/ has both wheel and sdist
 ls -lh dist/
@@ -188,7 +188,7 @@ cat pyproject.toml | grep readme
 ### 1. Create GitHub Release
 
 ```bash
-cd /Users/georgimullassery/PyStreamPDF
+cd PyStreamPDF
 
 # Tag the release
 git tag -a v2.1.0 -m "Release v2.1.0: Complete intelligent document pipeline"

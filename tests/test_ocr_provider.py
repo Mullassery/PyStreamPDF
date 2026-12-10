@@ -3,7 +3,6 @@ Tests for OCR provider base classes and data structures.
 """
 
 import sys
-sys.path.insert(0, '/Users/georgimullassery/PyStreamPDF/python')
 
 import pytest
 from pystreampdf.ocr import (

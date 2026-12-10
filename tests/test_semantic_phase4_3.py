@@ -2,7 +2,6 @@
 
 import pytest
 import sys
-sys.path.insert(0, '/Users/georgimullassery/PyStreamPDF/python')
 
 from pystreampdf.semantic.verifier import (
     FactVerifier, VerificationStatus, VerificationResult, Evidence

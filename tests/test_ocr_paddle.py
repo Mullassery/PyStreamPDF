@@ -3,7 +3,6 @@ Tests for PaddleProvider.
 """
 
 import sys
-sys.path.insert(0, '/Users/georgimullassery/PyStreamPDF/python')
 
 import pytest
 

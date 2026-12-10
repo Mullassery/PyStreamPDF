@@ -1,6 +1,6 @@
 # Production Readiness Assessment: PyStreamPDF
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyStreamPDF
+**Repository:** https://github.com/Mullassery/PyStreamPDF
 **Assessment Date:** 2026-10-27T06:21:18Z
 **Assessment Type:** Read-only audit (no source code modifications)
 

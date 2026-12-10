@@ -42,7 +42,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/github
 # Add public key to https://github.com/settings/ssh/new
 
 # Update remote to use SSH:
-git remote set-url origin git@github.com:Mullassery/StreamPDF.git
+git remote set-url origin git@github.com:Mullassery/PyStreamPDF.git
 git push -u origin main
 ```
 
