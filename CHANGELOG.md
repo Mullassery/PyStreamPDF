@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `permissions()` reported the wrong `can_copy` for 128-bit encrypted PDFs
+  (security handler revisions 3 and 4). It read the accessibility bit, so a file
+  that forbids copying could report `True` and one that allows it `False`.
+- `permissions()` reported AES-256 PDFs (revisions 5 and 6) as forbidding
+  everything, and `is_encrypted()` raised on them. Both now work.
+
 ## [2.4.4] - 2026-12-10
 
 ### Security

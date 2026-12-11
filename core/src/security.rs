@@ -1,7 +1,6 @@
 use serde::{Deserialize, Serialize};
-use crate::error::Error;
 use crate::Result;
-use pdfium_render::prelude::{PdfiumError, PdfiumInternalError, PdfSecurityHandlerRevision};
+use pdfium_render::prelude::{Pdfium, PdfiumError, PdfiumInternalError};
 
 /// PDF encryption status indicator
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -48,20 +47,65 @@ impl PdfPermissions {
     }
 }
 
-/// Human-readable label for a PDF standard security handler revision.
-fn describe_security_handler(revision: PdfSecurityHandlerRevision) -> String {
-    match revision {
-        PdfSecurityHandlerRevision::Unprotected => "None".to_string(),
-        PdfSecurityHandlerRevision::Revision2 => {
-            "RC4-40 (Standard Security Handler, Revision 2)".to_string()
-        }
-        PdfSecurityHandlerRevision::Revision3 => {
-            "RC4-128 (Standard Security Handler, Revision 3)".to_string()
-        }
-        PdfSecurityHandlerRevision::Revision4 => {
-            "RC4/AES-128 (Standard Security Handler, Revision 4)".to_string()
+// User access permission bits of the standard security handler (ISO 32000-2,
+// table 22). Bit 5 governs copying in every revision; bit 10 only covers
+// extraction for accessibility.
+const PERM_PRINT: u32 = 1 << 2; // bit 3
+const PERM_MODIFY: u32 = 1 << 3; // bit 4
+const PERM_COPY: u32 = 1 << 4; // bit 5
+const PERM_ANNOTATE: u32 = 1 << 5; // bit 6
+
+impl PdfPermissions {
+    /// Decode the document's permission bitfield.
+    fn from_bits(bits: u32) -> Self {
+        Self {
+            can_copy: bits & PERM_COPY != 0,
+            can_print: bits & PERM_PRINT != 0,
+            can_modify: bits & PERM_MODIFY != 0,
+            can_annotate: bits & PERM_ANNOTATE != 0,
         }
     }
+}
+
+/// Human-readable label for a PDF standard security handler revision.
+fn describe_security_handler(revision: i32) -> String {
+    let cipher = match revision {
+        2 => "RC4-40",
+        3 => "RC4-128",
+        4 => "RC4/AES-128",
+        5 | 6 => "AES-256",
+        _ => "Unknown cipher",
+    };
+    format!("{cipher} (Standard Security Handler, Revision {revision})")
+}
+
+/// Security handler revision and raw permission bits, read from PDFium without
+/// a password. `None` means the document is not encrypted.
+///
+/// This calls PDFium directly because pdfium-render's `PdfPermissions` reads
+/// the accessibility bit as the copy bit for revision 3 and later, and does not
+/// know revisions 5 and 6 (AES-256) at all.
+fn read_security(
+    pdfium: &Pdfium,
+    path: &str,
+) -> std::result::Result<Option<(i32, u32)>, PdfiumError> {
+    let bindings = pdfium.bindings();
+    let document = bindings.FPDF_LoadDocument(path, None);
+    if document.is_null() {
+        // Reopen through pdfium-render for its typed error (password, format...).
+        return match pdfium.load_pdf_from_file(path, None) {
+            Err(e) => Err(e),
+            Ok(_) => Err(PdfiumError::PdfiumLibraryInternalError(
+                PdfiumInternalError::Unknown,
+            )),
+        };
+    }
+    let revision = bindings.FPDF_GetSecurityHandlerRevision(document);
+    // The bits are the low 32 of a C `unsigned long`, whose width varies.
+    let bits = bindings.FPDF_GetDocPermissions(document) as u32;
+    bindings.FPDF_CloseDocument(document);
+    // PDFium reports revision -1 for documents without a security handler.
+    Ok((revision >= 0).then_some((revision, bits)))
 }
 
 /// Check if a PDF file is encrypted, using PDFium's real document/security handler
@@ -72,27 +116,11 @@ fn describe_security_handler(revision: PdfSecurityHandlerRevision) -> String {
 /// `Unprotected`, the file is still encrypted (e.g. owner-password-only protection).
 pub fn check_encryption(path: &str) -> Result<EncryptionStatus> {
     let pdfium = crate::pdf_parser::init_pdfium()?;
-    let open_result = pdfium.load_pdf_from_file(path, None);
-
-    match open_result {
-        Ok(document) => {
-            let revision = document
-                .permissions()
-                .security_handler_revision()
-                .map_err(|e| {
-                    Error::Pdf(format!(
-                        "Failed to read security handler revision for '{}': {:?}",
-                        path, e
-                    ))
-                })?;
-
-            match revision {
-                PdfSecurityHandlerRevision::Unprotected => Ok(EncryptionStatus::NotEncrypted),
-                other => Ok(EncryptionStatus::Encrypted {
-                    algorithm: describe_security_handler(other),
-                }),
-            }
-        }
+    match read_security(&pdfium, path) {
+        Ok(None) => Ok(EncryptionStatus::NotEncrypted),
+        Ok(Some((revision, _))) => Ok(EncryptionStatus::Encrypted {
+            algorithm: describe_security_handler(revision),
+        }),
         Err(PdfiumError::PdfiumLibraryInternalError(PdfiumInternalError::PasswordError)) => {
             Ok(EncryptionStatus::Encrypted {
                 algorithm: "Unknown (password required to open document)".to_string(),
@@ -105,25 +133,14 @@ pub fn check_encryption(path: &str) -> Result<EncryptionStatus> {
 /// Extract real permission flags from a PDF document using PDFium's permission bitflags
 /// (`FPDF_GetDocPermissions`). If the document requires a password we don't have, this
 /// fails closed with `Error::EncryptedPdf` rather than returning default/all-permissive
-/// values.
+/// values. An unencrypted document has no restrictions.
 pub fn extract_permissions(path: &str) -> Result<PdfPermissions> {
     let pdfium = crate::pdf_parser::init_pdfium()?;
-
-    let document = pdfium
-        .load_pdf_from_file(path, None)
-        .map_err(|e| crate::pdf_parser::map_pdfium_open_error(path, e))?;
-
-    let perms = document.permissions();
-
-    let can_print = perms.can_print_high_quality().unwrap_or(false)
-        || perms.can_print_only_low_quality().unwrap_or(false);
-
-    Ok(PdfPermissions {
-        can_copy: perms.can_extract_text_and_graphics().unwrap_or(false),
-        can_print,
-        can_modify: perms.can_modify_document_content().unwrap_or(false),
-        can_annotate: perms.can_add_or_modify_text_annotations().unwrap_or(false),
-    })
+    let security =
+        read_security(&pdfium, path).map_err(|e| crate::pdf_parser::map_pdfium_open_error(path, e))?;
+    Ok(PdfPermissions::from_bits(
+        security.map_or(u32::MAX, |(_, bits)| bits),
+    ))
 }
 
 /// Try to open a (possibly encrypted) PDF with a password. This fails closed: if the
@@ -137,6 +154,18 @@ pub fn open_with_password(path: &str, password: &str) -> Result<crate::pdf_parse
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copy_permission_uses_bit_5_not_the_accessibility_bit() {
+        // reportlab's "nothing allowed": bits 7 and up are set, 1-6 are not.
+        let denied = PdfPermissions::from_bits(-64i32 as u32);
+        assert!(!denied.can_copy && !denied.can_print);
+        assert!(!denied.can_modify && !denied.can_annotate);
+
+        let copy_only = PdfPermissions::from_bits(1 << 4);
+        assert!(copy_only.can_copy && !copy_only.can_print);
+        assert!(PdfPermissions::from_bits(u32::MAX).all_allowed());
+    }
 
     #[test]
     fn test_encryption_status_not_encrypted() {

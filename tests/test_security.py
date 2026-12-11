@@ -1,3 +1,4 @@
+import os
 import pytest
 import pystreampdf
 
@@ -130,6 +131,55 @@ def test_open_permission_restricted_pdf_without_password_succeeds(permission_res
     doc = pystreampdf._core.PyPdfDocument.open(permission_restricted_pdf)
     assert doc is not None
     assert doc.page_count >= 1
+
+
+# --- Every cipher and permission combination -----------------------------
+
+ENCRYPTION_ALGORITHMS = ["RC4-40", "RC4-128", "AES-128", "AES-256-R5", "AES-256"]
+
+
+def _owner_protected_pdf(directory, algorithm, *allowed):
+    """A PDF that opens without a password and allows only ``allowed``."""
+    pypdf = pytest.importorskip("pypdf")
+    from pypdf.constants import UserAccessPermissions
+
+    flags = UserAccessPermissions(0)
+    for name in allowed:
+        flags |= UserAccessPermissions[name]
+    writer = pypdf.PdfWriter()
+    writer.add_blank_page(200, 200)
+    writer.encrypt("", "owner-secret", permissions_flag=flags, algorithm=algorithm)
+    path = os.path.join(directory, f"{algorithm}.pdf")
+    writer.write(path)
+    return path
+
+
+@pytest.mark.parametrize("algorithm", ENCRYPTION_ALGORITHMS)
+def test_is_encrypted_for_every_algorithm(temp_pdf_dir, algorithm):
+    """AES-256 (revisions 5 and 6) used to raise here."""
+    path = _owner_protected_pdf(temp_pdf_dir, algorithm)
+    assert pystreampdf._core.PyPdfDocument.is_encrypted(path) is True
+
+
+@pytest.mark.parametrize("algorithm", ENCRYPTION_ALGORITHMS)
+@pytest.mark.parametrize(
+    "allowed, expected",
+    [
+        ("PRINT", "can_print"),
+        ("MODIFY", "can_modify"),
+        ("EXTRACT", "can_copy"),
+        ("ADD_OR_MODIFY", "can_annotate"),
+        # Extraction for accessibility is a separate bit and does not allow copying.
+        ("EXTRACT_TEXT_AND_GRAPHICS", None),
+    ],
+)
+def test_each_permission_is_reported_for_every_algorithm(
+    temp_pdf_dir, algorithm, allowed, expected
+):
+    path = _owner_protected_pdf(temp_pdf_dir, algorithm, allowed)
+    perms = pystreampdf._core.PyPdfDocument.permissions(path)
+    names = ["can_copy", "can_print", "can_modify", "can_annotate"]
+    assert {n: getattr(perms, n) for n in names} == {n: n == expected for n in names}
 
 
 # --- Malformed / adversarial PDFs -----------------------------------------
