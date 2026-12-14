@@ -243,14 +243,67 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security issues: see
 [SECURITY.md](SECURITY.md) for the reporting process and the cache/MCP security model.
 
-## Related projects
+## Part of LLM Tooling & Intelligence
 
-- [PyStreamXL](../PyStreamXL) — stream large Excel workbooks with constant memory
-- [PyStreamPDF](../PyStreamPDF) — token-efficient PDF extraction for RAG
-- [PyStreamMCP](../PyStreamMCP) — context and token optimization for AI agents
-- [PyStreamAI](../PyStreamAI) — ML deployment toolkit (canary/A-B, cost tracking, ONNX)
-- [PyTokenCalc](../PyTokenCalc) — LLM token counting and cost estimation
-- [Browse all projects](../Mullassery-profile)
+PyStreamPDF is one of ten tools in the [LLM Tooling & Intelligence](https://github.com/Mullassery#llm-tooling--intelligence) family. Each tool runs on its own and owns one job. Shared contracts between them are being added; this section says plainly which connections exist today and which are planned.
+
+| Layer | Repo | Owns |
+|---|---|---|
+| Core infrastructure | [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) | Token counts, the price list, usage reconciliation |
+|  | [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager) | Routing model calls across hosted and local providers |
+|  | [OpenAnchor](https://github.com/Mullassery/OpenAnchor) | Attributing token usage and cost inside your app |
+|  | [PyStreamAI](https://github.com/Mullassery/PyStreamAI) | Serving and deploying your own models |
+| Context engineering | [PyContextFold](https://github.com/Mullassery/PyContextFold) | Folding content to fit a token budget, with loss labels |
+|  | [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP) | Query planning and source discovery for agents |
+|  | **PyStreamPDF** (this repo) | Turning PDFs into token-budgeted chunks |
+| RAG intelligence | [PyVectorHound](https://github.com/Mullassery/PyVectorHound) | Why retrieval is weak |
+| Agent observability | [PyAgentHound](https://github.com/Mullassery/PyAgentHound) | Why an agent run failed |
+| Applied AI | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | Voice AI interviews on local models |
+
+### What this repo owns
+
+**Owns**
+
+- Parsing PDFs (PDFium), OCR and encrypted-PDF permissions
+- Cutting PDFs into chunks at semantic boundaries
+- Caching parsed PDFs
+
+**Does not own** (and who does)
+
+- Compressing chunks further: [PyContextFold](https://github.com/Mullassery/PyContextFold)
+- Non-PDF sources: [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP)
+- Token counting: [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc)
+- Judging retrieval quality: [PyVectorHound](https://github.com/Mullassery/PyVectorHound)
+
+**Overlaps still in the code** (to be handed to the owner)
+
+- `tokenizer.py` calls tiktoken directly: to count through [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) when installed
+- Further compression of chunks beyond PDF chunking: belongs to [PyContextFold](https://github.com/Mullassery/PyContextFold)
+
+Where this repo's code still overlaps another tool's job, the owner's version is the reference and this repo will delegate to it.
+
+### Works with today
+
+- Optionally calls [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP)'s quality validator from the Excel export.
+- Uses [StatGuardian](https://github.com/Mullassery/StatGuardian)'s shared MCP connector base when it is installed.
+- [PyContextFold](https://github.com/Mullassery/PyContextFold) has an optional benchmark adapter (`pycontextfold[pdf]`).
+
+### Planned family integrations
+
+- Be the first producer of `context-chunk.v1`, including its PII flags.
+- Count tokens through [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) when installed, instead of calling tiktoken directly.
+
+### Privacy, PII and consent
+
+- Caches extracted document text (signed). No PII detection runs today.
+- Planned: flag PII per chunk with the shared PII component and add a [PyDSR](https://github.com/Mullassery/PyDSR) connector for the cache.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+
+### Other related projects
+
+- [PyStreamXL](https://github.com/Mullassery/PyStreamXL) — stream large Excel workbooks with constant memory
+
+[Browse all projects →](https://github.com/Mullassery)
 
 ## License
 
