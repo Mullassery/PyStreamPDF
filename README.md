@@ -271,6 +271,7 @@ PyStreamPDF is one of ten tools in the [LLM Tooling & Intelligence](https://gith
 **Does not own** (and who does)
 
 - Compressing chunks further: [PyContextFold](https://github.com/Mullassery/PyContextFold)
+- PII detection: [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore)
 - Non-PDF sources: [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP)
 - Token counting: [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc)
 - Judging retrieval quality: [PyVectorHound](https://github.com/Mullassery/PyVectorHound)
@@ -296,8 +297,8 @@ Where this repo's code still overlaps another tool's job, the owner's version is
 ### Privacy, PII and consent
 
 - Caches extracted document text (signed). No PII detection runs today.
-- Planned: flag PII per chunk with the shared PII component and add a [PyDSR](https://github.com/Mullassery/PyDSR) connector for the cache.
-- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+- Planned: flag PII per chunk with [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore)'s PII detection and add a [PyDSR](https://github.com/Mullassery/PyDSR) connector for the cache.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (PII detection and redaction, records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
 
 ### Other related projects
 
