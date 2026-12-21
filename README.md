@@ -1,9 +1,18 @@
 # PyStreamPDF
 
-[![PyPI](https://img.shields.io/pypi/v/pystreampdf)](https://pypi.org/project/pystreampdf/)
-[![CI](../PyStreamPDF/actions/workflows/ci.yml/badge.svg)](../PyStreamPDF/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/PyStreamPDF?logo=pypi&logoColor=white)](https://pypi.org/project/PyStreamPDF/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/PyStreamPDF?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pystreampdf)
+[![Python Versions](https://img.shields.io/pypi/pyversions/PyStreamPDF?logo=python&logoColor=white)](https://pypi.org/project/PyStreamPDF/)
+[![License](https://img.shields.io/github/license/Mullassery/PyStreamPDF)](https://github.com/Mullassery/PyStreamPDF/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyStreamPDF/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyStreamPDF/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyStreamPDF?style=social)](https://github.com/Mullassery/PyStreamPDF/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyStreamPDF?style=social)](https://github.com/Mullassery/PyStreamPDF/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyStreamPDF)](https://github.com/Mullassery/PyStreamPDF/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyStreamPDF)](https://github.com/Mullassery/PyStreamPDF/issues)
+<!-- badges:end -->
 
 Token-efficient PDF extraction for RAG: parse PDF structure and split content into token-budget-aware chunks.
 
