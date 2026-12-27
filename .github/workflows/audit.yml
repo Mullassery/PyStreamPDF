@@ -45,4 +45,8 @@ jobs:
           pip install rich pyyaml tiktoken maturin pytest pytest-asyncio pytest-timeout reportlab
 
       - name: Run pip-audit
-        run: pip-audit --skip-editable
+        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow's ImageMath integer divide
+        # and modulo can crash the process. Every release up to 13.0.0 is
+        # affected and none is fixed yet. PyStreamPDF only uses PIL.Image, for
+        # optional OCR, and never ImageMath. Remove this once a fix is released.
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
