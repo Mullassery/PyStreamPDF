@@ -9,6 +9,7 @@ from __future__ import annotations
 import http.client
 import logging
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -203,14 +204,23 @@ def test_invalid_max_body_bytes_is_rejected(upstream_port):
 
 
 def test_access_log_has_method_path_status_remote_without_secrets(proxy, caplog):
+    def access_messages():
+        return [
+            record.getMessage()
+            for record in caplog.records
+            if record.name == "pystreampdf._mcp_connector.access"
+        ]
+
     with caplog.at_level(logging.INFO, logger="pystreampdf._mcp_connector.access"):
         _request(proxy.port, f"Bearer {TOKEN}", path=f"/mcp?token={TOKEN}")
         _request(proxy.port)
+        # The proxy writes its access log after sending the response, so the
+        # client can get here before the handler thread has logged.
+        deadline = time.monotonic() + 5
+        while len(access_messages()) < 2 and time.monotonic() < deadline:
+            time.sleep(0.01)
 
-    access_records = [
-        record for record in caplog.records if record.name == "pystreampdf._mcp_connector.access"
-    ]
-    messages = [record.getMessage() for record in access_records]
+    messages = access_messages()
     assert any("GET /mcp 200 127.0.0.1" in message for message in messages)
     assert any("GET /mcp 401 127.0.0.1" in message for message in messages)
     assert all(TOKEN not in message for message in messages)
