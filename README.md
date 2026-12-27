@@ -104,6 +104,21 @@ token-budget-aware chunks so you can send only the relevant parts. It ships as
 23 passed / 0 failed across Python 3.10/3.11/3.12. See
 [`docs/PRODUCT_VISION.md`](docs/PRODUCT_VISION.md) for what is real vs. partial.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Chunks, token budgets, cache | **Well** | Python tests | No known gap |
+| Code, JSON, YAML, SQL and log files | **Well** | Python tests | No known gap |
+| Reading PDFs, structure, search | **Partly** | Python and Rust tests in CI, where PDFium is added first | `pip install` does not include PDFium: without it, no PDF opens. Run `scripts/download_pdfium.sh` first |
+| OCR with Tesseract | **Partly** | Real Tesseract on pages made by the tests | Real scans, handwriting, other languages |
+| PaddleOCR, Docling | **Partly** | Stand-ins | The real models |
+| Command line, `cli_daemon`, `okf_entity_profiles` | **No** | No test | No known gap |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 ```bash
